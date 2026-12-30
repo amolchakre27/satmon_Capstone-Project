@@ -37,16 +37,6 @@ See `infra/terraform` and `.github/workflows/deploy.yml`. Before the first run:
 4. Run the **deploy** workflow. If the first run fails reading Key Vault, wait a few minutes for
    the role assignment to take effect and run it again.
 
-## Status
-| Area | State |
-|---|---|
-| Ingestion, rules, alerts, API, auth, rate limits | Tested against real Redis; other stores faked |
-| MongoDB, Cassandra and Neo4j queries | **Not yet run against real databases** |
-| Docker image and Compose stack | **Not yet built or run** |
-| Azure deployment | **Never applied** |
-| GitHub Actions | **Never run** |
-
-Start with `make up`: it is the first real test of the three database layers.
 
 ## Known limits
 - API clients are a static list with shared secrets. Use Microsoft Entra ID for real users.
