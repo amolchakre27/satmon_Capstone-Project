@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+ignore = ["E741"]
+select = ["E", "F", "I", "B"]
+[tool.ruff.lint.per-file-ignores]
+"satmon/api/main.py" = ["B008"]

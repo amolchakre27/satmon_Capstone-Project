@@ -1,0 +1,51 @@
+name: deploy
+on: workflow_dispatch
+permissions:
+  id-token: write   # OIDC login, no stored cloud password
+  contents: read
+concurrency: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production   # add required reviewers in repository settings
+    defaults:
+      run:
+        working-directory: infra/terraform
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_budget_start: ${{ vars.BUDGET_START }}
+      TF_VAR_neo4j_uri: ${{ secrets.NEO4J_URI }}
+      TF_VAR_neo4j_password: ${{ secrets.NEO4J_PASSWORD }}
+      TF_VAR_jwt_secret: ${{ secrets.JWT_SECRET }}
+      TF_VAR_api_clients: ${{ secrets.API_CLIENTS }}
+      TF_VAR_image_tag: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: hashicorp/setup-terraform@v3
+        with: {terraform_wrapper: false}
+      - run: >
+          terraform init
+          -backend-config="resource_group_name=${{ vars.TF_STATE_RG }}"
+          -backend-config="storage_account_name=${{ vars.TF_STATE_ACCOUNT }}"
+          -backend-config="container_name=tfstate"
+          -backend-config="key=satmon.tfstate"
+          -backend-config="use_azuread_auth=true"
+      # First run only: create the registry. Later runs must not remove running apps.
+      - name: Ensure registry exists
+        run: |
+          if ! terraform state list 2>/dev/null | grep -q azurerm_container_registry.acr; then
+            terraform apply -auto-approve -var deploy_apps=false
+          fi
+      - name: Build and push image
+        run: az acr build -r "$(terraform output -raw registry_name)" -t satmon:${{ github.sha }} ../..
+      - run: terraform apply -auto-approve -var deploy_apps=true
+      - run: az containerapp job start -n job-init -g "$(terraform output -raw resource_group)"

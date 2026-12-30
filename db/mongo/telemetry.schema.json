@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "Reading": {
+      "additionalProperties": false,
+      "properties": {
+        "sensor_id": {
+          "pattern": "^[A-Za-z0-9_-]{1,64}$",
+          "title": "Sensor Id",
+          "type": "string"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sensor_id",
+        "metric",
+        "value",
+        "unit"
+      ],
+      "title": "Reading",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "packet_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Packet Id",
+      "type": "string"
+    },
+    "satellite_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Satellite Id",
+      "type": "string"
+    },
+    "module_id": {
+      "pattern": "^[A-Za-z0-9_-]{1,64}$",
+      "title": "Module Id",
+      "type": "string"
+    },
+    "ts": {
+      "format": "date-time",
+      "title": "Ts",
+      "type": "string"
+    },
+    "seq": {
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "readings": {
+      "items": {
+        "$ref": "#/$defs/Reading"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "title": "Readings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "packet_id",
+    "satellite_id",
+    "module_id",
+    "ts",
+    "seq",
+    "readings"
+  ],
+  "title": "TelemetryPacket",
+  "type": "object"
+}

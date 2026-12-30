@@ -1,0 +1,6 @@
+alert_email    = "you@example.com"
+budget_start   = "2027-01-01T00:00:00Z"
+neo4j_uri      = "neo4j+s://xxxxxxxx.databases.neo4j.io"
+neo4j_password = "from the Aura console"
+jwt_secret     = "at least 32 random characters"
+api_clients    = "simulator:<secret>:ingestor,ops:<secret>:operator"
